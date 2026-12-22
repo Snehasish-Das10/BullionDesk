@@ -1,0 +1,1368 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BullionDesk — Simple Daily Gold, Silver &amp; Metal Rates</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+Bengali:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Bengali', 'Noto Sans Devanagari', sans-serif;
+      background-color: #faf7f2;
+      color: #1c1917;
+      min-height: 100vh;
+    }
+    .card-surface {
+      background: #ffffff;
+      border: 2px solid #e7e2d9;
+      box-shadow: 0 4px 16px -4px rgba(28, 25, 23, 0.06);
+    }
+    .big-option {
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .big-option:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px -8px rgba(28, 25, 23, 0.12);
+    }
+    .big-option:active {
+      transform: scale(0.99);
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    select, input[type="number"], input[type="text"], input[type="date"] {
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Simple Sticky Top Bar -->
+    <header class="sticky top-0 z-30 bg-white border-b-2 border-[#e7e2d9] shadow-sm">
+      <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+        <button id="btnLogoHome" type="button" class="flex items-center gap-2.5 text-left">
+          <div class="w-10 h-10 rounded-xl bg-amber-500 flex items-center justify-center text-white shadow-sm shrink-0">
+            <i data-lucide="gem" class="w-5 h-5"></i>
+          </div>
+          <div class="leading-tight">
+            <div id="brandTitle" class="font-extrabold text-lg text-stone-900">BullionDesk</div>
+            <div id="brandSub" class="text-xs font-medium text-stone-500">Today's Rates</div>
+          </div>
+        </button>
+
+        <!-- Big Easy Language Switcher -->
+        <div class="flex items-center gap-1 bg-stone-100 p-1 rounded-xl border border-stone-200" role="group" aria-label="Language">
+          <button type="button" data-lang="en" class="lang-btn px-3 py-1.5 rounded-lg text-sm font-bold transition">EN</button>
+          <button type="button" data-lang="bn" class="lang-btn px-3 py-1.5 rounded-lg text-sm font-bold transition">বাংলা</button>
+          <button type="button" data-lang="hi" class="lang-btn px-3 py-1.5 rounded-lg text-sm font-bold transition">हिन्दी</button>
+        </div>
+
+        <button id="btnOpenUpdate" type="button" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 transition">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          <span id="btnUpdateLabel">Update Rates</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+      <!-- HOME VIEW: ONLY 2 BIG, SIMPLE OPTIONS -->
+      <section id="viewHome" class="fade-in">
+        <div class="text-center mb-7">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold mb-4">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span id="datePrefix">Date:</span>
+            <span id="homeDateBadge" class="font-bold">22 Dec 2026</span>
+          </div>
+          <h1 id="homeTitle" class="text-3xl sm:text-4xl font-extrabold text-stone-900 mb-2">
+            What would you like to do?
+          </h1>
+          <p id="homeSub" class="text-base sm:text-lg text-stone-600">
+            Tap button <strong>1</strong> or button <strong>2</strong> below.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <!-- BIG OPTION 1 -->
+          <button id="cardOption1" type="button" class="big-option card-surface rounded-3xl p-6 sm:p-8 text-left border-amber-300 hover:border-amber-500 focus:outline-none focus:ring-4 focus:ring-amber-200">
+            <div class="flex items-center gap-4 mb-5">
+              <div class="w-16 h-16 rounded-2xl bg-amber-500 text-white font-extrabold text-3xl flex items-center justify-center shadow-md shrink-0">
+                1
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+                <i data-lucide="indian-rupee" class="w-7 h-7"></i>
+              </div>
+            </div>
+            <h2 id="opt1Title" class="text-2xl font-extrabold text-stone-900 mb-2">
+              See Today's Prices
+            </h2>
+            <p id="opt1Desc" class="text-base text-stone-600 leading-relaxed mb-5">
+              Check Gold, Silver, Diamond, Ruby, Iron, and more.
+            </p>
+            <div class="inline-flex items-center gap-2 text-base font-bold text-amber-700">
+              <span id="opt1Cta">Open Prices</span>
+              <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            </div>
+          </button>
+
+          <!-- BIG OPTION 2 -->
+          <button id="cardOption2" type="button" class="big-option card-surface rounded-3xl p-6 sm:p-8 text-left border-sky-300 hover:border-sky-500 focus:outline-none focus:ring-4 focus:ring-sky-200">
+            <div class="flex items-center gap-4 mb-5">
+              <div class="w-16 h-16 rounded-2xl bg-sky-600 text-white font-extrabold text-3xl flex items-center justify-center shadow-md shrink-0">
+                2
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
+                <i data-lucide="calculator" class="w-7 h-7"></i>
+              </div>
+            </div>
+            <h2 id="opt2Title" class="text-2xl font-extrabold text-stone-900 mb-2">
+              Calculate Price
+            </h2>
+            <p id="opt2Desc" class="text-base text-stone-600 leading-relaxed mb-5">
+              Pick one material and turn mg, g, or kg into money.
+            </p>
+            <div class="inline-flex items-center gap-2 text-base font-bold text-sky-700">
+              <span id="opt2Cta">Start Calculator</span>
+              <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            </div>
+          </button>
+        </div>
+
+        <!-- Simple Quick Glance Strip -->
+        <div class="mt-8">
+          <div id="quickStripHeading" class="text-sm font-bold text-stone-500 uppercase tracking-wide mb-3 text-center">
+            Quick Look Today
+          </div>
+          <div id="homeQuickStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- OPTION 1: TODAY'S PRICES (Simple Big Cards) -->
+      <section id="viewRates" class="hidden fade-in">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <button id="btnRatesBack" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border-2 border-stone-300 text-stone-800 font-bold text-base hover:bg-stone-50 transition">
+            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            <span class="txt-back">Back</span>
+          </button>
+
+          <button id="btnRatesGoConvert" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 text-white font-bold text-base hover:bg-sky-700 transition shadow-sm">
+            <i data-lucide="calculator" class="w-5 h-5"></i>
+            <span id="btnGoCalcText">2. Calculate</span>
+          </button>
+        </div>
+
+        <div class="mb-5">
+          <h1 id="ratesPageTitle" class="text-2xl sm:text-3xl font-extrabold text-stone-900">
+            1. Today's Prices
+          </h1>
+          <p class="text-base text-stone-600 mt-1">
+            <span id="ratesUpdatedText">Updated:</span>
+            <strong id="ratesDateLabel" class="text-stone-900">22 Dec 2026</strong>
+          </p>
+        </div>
+
+        <!-- Simple Big Unit Selector Buttons -->
+        <div class="card-surface rounded-2xl p-4 mb-5 space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="showPricePerLabel" class="text-sm font-bold text-stone-600 mr-1">Show price for:</span>
+            <button type="button" data-unit="mg" class="unit-pill px-3.5 py-2 rounded-xl text-sm font-bold border-2 transition">1 mg</button>
+            <button type="button" data-unit="g" class="unit-pill px-3.5 py-2 rounded-xl text-sm font-bold border-2 transition">1 g</button>
+            <button type="button" data-unit="10g" class="unit-pill px-3.5 py-2 rounded-xl text-sm font-bold border-2 transition">10 g</button>
+            <button type="button" data-unit="carat" class="unit-pill px-3.5 py-2 rounded-xl text-sm font-bold border-2 transition">1 carat</button>
+            <button type="button" data-unit="tola" class="unit-pill px-3.5 py-2 rounded-xl text-sm font-bold border-2 transition">1 tola</button>
+            <button type="button" data-unit="kg" class="unit-pill px-3.5 py-2 rounded-xl text-sm font-bold border-2 transition">1 kg</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-stone-200">
+            <button type="button" data-cat="All" class="cat-btn px-3.5 py-1.5 rounded-xl text-sm font-bold transition">All</button>
+            <button type="button" data-cat="Precious Metal" class="cat-btn px-3.5 py-1.5 rounded-xl text-sm font-bold transition">Gold &amp; Silver</button>
+            <button type="button" data-cat="Gemstone" class="cat-btn px-3.5 py-1.5 rounded-xl text-sm font-bold transition">Gems</button>
+            <button type="button" data-cat="Industrial Metal" class="cat-btn px-3.5 py-1.5 rounded-xl text-sm font-bold transition">Iron &amp; Copper</button>
+          </div>
+        </div>
+
+        <!-- Big Clear Material Price Cards -->
+        <div id="ratesCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6"></div>
+
+        <!-- Optional Simple Collapsible 10-Day Price Chart -->
+        <div class="card-surface rounded-2xl overflow-hidden">
+          <button id="btnToggleChart" type="button" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-stone-50 transition">
+            <span class="flex items-center gap-2.5 text-base font-bold text-stone-900">
+              <i data-lucide="trending-up" class="w-5 h-5 text-amber-600"></i>
+              <span id="chartToggleTitle">See Last 10 Days Price Chart</span>
+            </span>
+            <i id="chartChevron" data-lucide="chevron-down" class="w-5 h-5 text-stone-500 transition-transform"></i>
+          </button>
+          <div id="chartPanel" class="hidden px-5 pb-5 border-t border-stone-200 pt-4">
+            <div class="flex flex-wrap gap-2 mb-4">
+              <button type="button" data-chart-id="gold24" class="chart-btn px-3 py-1.5 rounded-xl text-sm font-bold transition">Gold 24K</button>
+              <button type="button" data-chart-id="gold22" class="chart-btn px-3 py-1.5 rounded-xl text-sm font-bold transition">Gold 22K</button>
+              <button type="button" data-chart-id="gold18" class="chart-btn px-3 py-1.5 rounded-xl text-sm font-bold transition">Gold 18K</button>
+              <button type="button" data-chart-id="silver" class="chart-btn px-3 py-1.5 rounded-xl text-sm font-bold transition">Silver</button>
+            </div>
+            <div class="relative h-64">
+              <canvas id="trendChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- OPTION 2: SIMPLE CALCULATOR -->
+      <section id="viewConverter" class="hidden fade-in">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <button id="btnConverterBack" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border-2 border-stone-300 text-stone-800 font-bold text-base hover:bg-stone-50 transition">
+            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            <span class="txt-back">Back</span>
+          </button>
+
+          <button id="btnConvGoRates" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 text-white font-bold text-base hover:bg-amber-600 transition shadow-sm">
+            <i data-lucide="indian-rupee" class="w-5 h-5"></i>
+            <span id="btnGoRatesText">1. Today's Prices</span>
+          </button>
+        </div>
+
+        <div class="mb-5">
+          <h1 id="convPageTitle" class="text-2xl sm:text-3xl font-extrabold text-stone-900">
+            2. Calculate Price
+          </h1>
+          <p class="text-base text-stone-600 mt-1">
+            <span id="convDatePrefix">Using rates from:</span>
+            <strong id="convDateLabel" class="text-stone-900">22 Dec 2026</strong>
+          </p>
+        </div>
+
+        <div class="card-surface rounded-3xl p-5 sm:p-7 space-y-6">
+          <!-- Mode Toggle -->
+          <div class="grid grid-cols-2 gap-2 bg-stone-100 p-1.5 rounded-2xl border border-stone-200">
+            <button id="modeWeightToMoney" type="button" class="py-3 px-3 rounded-xl text-sm sm:text-base font-bold transition">
+              Weight → Money
+            </button>
+            <button id="modeMoneyToWeight" type="button" class="py-3 px-3 rounded-xl text-sm sm:text-base font-bold transition">
+              Money → Weight
+            </button>
+          </div>
+
+          <!-- Step 1: Pick Material -->
+          <div>
+            <label for="convMaterial" id="step1Label" class="block text-base font-extrabold text-stone-900 mb-2">
+              Step 1: Choose Material
+            </label>
+            <select id="convMaterial" class="w-full px-4 py-3.5 rounded-2xl bg-stone-50 border-2 border-stone-300 text-stone-900 font-bold text-base sm:text-lg focus:outline-none focus:border-sky-600"></select>
+          </div>
+
+          <!-- Step 2: Weight -> Money -->
+          <div id="weightInputBlock">
+            <label for="convWeight" id="step2WeightLabel" class="block text-base font-extrabold text-stone-900 mb-2">
+              Step 2: Enter Weight
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-3">
+              <input id="convWeight" type="number" min="0" step="any" value="10" class="sm:col-span-6 px-4 py-3.5 rounded-2xl bg-white border-2 border-stone-300 text-stone-900 text-2xl font-extrabold focus:outline-none focus:border-sky-600">
+              <select id="convUnit" class="sm:col-span-6 px-4 py-3.5 rounded-2xl bg-stone-50 border-2 border-stone-300 text-stone-900 text-base sm:text-lg font-bold focus:outline-none focus:border-sky-600"></select>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-preset="1" class="preset-btn px-4 py-2 rounded-xl text-base font-bold bg-stone-100 border border-stone-300 text-stone-800 hover:bg-stone-200 transition">1</button>
+              <button type="button" data-preset="5" class="preset-btn px-4 py-2 rounded-xl text-base font-bold bg-stone-100 border border-stone-300 text-stone-800 hover:bg-stone-200 transition">5</button>
+              <button type="button" data-preset="10" class="preset-btn px-4 py-2 rounded-xl text-base font-bold bg-stone-100 border border-stone-300 text-stone-800 hover:bg-stone-200 transition">10</button>
+              <button type="button" data-preset="50" class="preset-btn px-4 py-2 rounded-xl text-base font-bold bg-stone-100 border border-stone-300 text-stone-800 hover:bg-stone-200 transition">50</button>
+              <button type="button" data-preset="100" class="preset-btn px-4 py-2 rounded-xl text-base font-bold bg-stone-100 border border-stone-300 text-stone-800 hover:bg-stone-200 transition">100</button>
+            </div>
+          </div>
+
+          <!-- Step 2: Money -> Weight -->
+          <div id="moneyInputBlock" class="hidden">
+            <label for="convBudget" id="step2MoneyLabel" class="block text-base font-extrabold text-stone-900 mb-2">
+              Step 2: Enter Money (₹)
+            </label>
+            <input id="convBudget" type="number" min="0" step="any" value="50000" class="w-full px-4 py-3.5 rounded-2xl bg-white border-2 border-stone-300 text-stone-900 text-2xl font-extrabold focus:outline-none focus:border-sky-600 mb-3">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-budget="1000" class="budget-btn px-3.5 py-2 rounded-xl text-sm font-bold bg-stone-100 border border-stone-300 text-stone-800 hover:bg-stone-200 transition">₹1,000</button>
+              <button type="button" data-budget="10000" class="budget-btn px-3.5 py-2 rounded-xl text-sm font-bold bg-stone-100 border border-stone-300 text-stone-800 hover:bg-stone-200 transition">₹10,000</button>
+              <button type="button" data-budget="50000" class="budget-btn px-3.5 py-2 rounded-xl text-sm font-bold bg-stone-100 border border-stone-300 text-stone-800 hover:bg-stone-200 transition">₹50,000</button>
+              <button type="button" data-budget="100000" class="budget-btn px-3.5 py-2 rounded-xl text-sm font-bold bg-stone-100 border border-stone-300 text-stone-800 hover:bg-stone-200 transition">₹1,00,000</button>
+            </div>
+          </div>
+
+          <!-- Optional GST & Simple Making Charge -->
+          <div class="pt-4 border-t-2 border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <label class="inline-flex items-center gap-3 cursor-pointer select-none">
+              <input id="toggleGst" type="checkbox" class="w-6 h-6 accent-amber-600 rounded">
+              <span id="gstLabel" class="text-base font-bold text-stone-800">Add 3% GST</span>
+            </label>
+
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="makingLabel" class="text-sm font-bold text-stone-600">Making Charge:</span>
+              <button type="button" data-making="0" class="making-btn px-3 py-1.5 rounded-xl text-sm font-bold border-2 transition">0%</button>
+              <button type="button" data-making="10" class="making-btn px-3 py-1.5 rounded-xl text-sm font-bold border-2 transition">10%</button>
+              <button type="button" data-making="15" class="making-btn px-3 py-1.5 rounded-xl text-sm font-bold border-2 transition">15%</button>
+            </div>
+          </div>
+
+          <!-- BIG RESULT BOX -->
+          <div class="rounded-3xl bg-amber-50 border-2 border-amber-300 p-6 text-center">
+            <div id="resultTopLabel" class="text-sm font-bold uppercase tracking-wide text-amber-800 mb-1">Total Price</div>
+            <div id="resultHeroValue" class="text-4xl sm:text-5xl font-extrabold text-stone-900 break-words">₹0</div>
+            <div id="resultSubtext" class="text-base font-medium text-stone-700 mt-2"></div>
+            <div id="resultBreakdown" class="mt-4 pt-4 border-t border-amber-200 max-w-md mx-auto space-y-1.5 text-sm sm:text-base text-stone-800"></div>
+          </div>
+
+          <!-- Simple Unit Reference -->
+          <div>
+            <h3 id="unitRefTitle" class="text-base font-extrabold text-stone-900 mb-3">Quick Rate Guide</h3>
+            <div id="unitRefGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Simple Footer -->
+    <footer class="border-t border-stone-200 bg-white py-4 px-4 text-center text-xs sm:text-sm text-stone-500">
+      <span id="footerText">Reference rates: 22 Dec 2026 (Kolkata / India). Please confirm with your local jeweller before buying.</span>
+    </footer>
+  </div>
+
+  <!-- Update Daily Rates Modal -->
+  <div id="updateModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[88vh] flex flex-col border-2 border-stone-200 shadow-2xl">
+      <div class="flex items-center justify-between p-5 border-b border-stone-200">
+        <div>
+          <h2 id="modalTitle" class="text-xl font-extrabold text-stone-900">Update Daily Rates</h2>
+          <p id="modalSub" class="text-sm text-stone-500 mt-0.5">Change price per 1 gram (₹). Saved on this phone.</p>
+        </div>
+        <button id="btnCloseModal" type="button" class="p-2 rounded-xl hover:bg-stone-100 text-stone-600" aria-label="Close">
+          <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto flex-1 space-y-4">
+        <div class="flex flex-wrap items-center gap-3 p-3.5 rounded-2xl bg-stone-50 border border-stone-200">
+          <label for="modalDateInput" id="modalDateLbl" class="text-sm font-bold text-stone-800">Date:</label>
+          <input id="modalDateInput" type="date" class="px-3 py-2 rounded-xl bg-white border border-stone-300 text-stone-900 font-semibold">
+        </div>
+        <div id="modalMaterialsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 p-5 border-t border-stone-200 bg-stone-50 rounded-b-3xl">
+        <button id="btnResetDefaults" type="button" class="px-4 py-2.5 rounded-xl text-sm font-bold text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 transition">
+          Reset
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="btnCancelModal" type="button" class="px-4 py-2.5 rounded-xl text-sm font-bold text-stone-700 hover:bg-stone-200 transition">
+            Cancel
+          </button>
+          <button id="btnSaveRates" type="button" class="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-sm">
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 left-5 sm:left-auto z-50 hidden px-5 py-3 rounded-2xl bg-emerald-600 text-white text-base font-bold shadow-xl flex items-center justify-center gap-2">
+    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+    <span id="toastMsg">Saved!</span>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'bulliondesk_simple_v2';
+      const LANG_KEY = 'bulliondesk_lang_v2';
+      const BASELINE_DATE = '2026-12-22';
+
+      const I18N = {
+        en: {
+          brandSub: "Today's Rates",
+          updateRates: 'Update Rates',
+          datePrefix: 'Date:',
+          homeTitle: 'What would you like to do?',
+          homeSub: 'Tap button 1 or button 2 below.',
+          opt1Title: "See Today's Prices",
+          opt1Desc: 'Check Gold, Silver, Diamond, Ruby, Iron, and more.',
+          opt1Cta: 'Open Prices',
+          opt2Title: 'Calculate Price',
+          opt2Desc: 'Pick one material and turn mg, g, or kg into money.',
+          opt2Cta: 'Start Calculator',
+          quickLook: 'Quick Look Today',
+          back: 'Back',
+          btnGoCalc: '2. Calculate',
+          btnGoRates: "1. Today's Prices",
+          ratesPageTitle: "1. Today's Prices",
+          updated: 'Updated:',
+          showPriceFor: 'Show price for:',
+          catAll: 'All',
+          catPrecious: 'Gold & Silver',
+          catGem: 'Gems',
+          catIndustrial: 'Iron & Copper',
+          per: 'per',
+          calcBtn: 'Calculate →',
+          chartToggle: 'See Last 10 Days Price Chart',
+          convPageTitle: '2. Calculate Price',
+          usingRates: 'Using rates from:',
+          modeW2M: 'Weight → Money',
+          modeM2W: 'Money → Weight',
+          step1: 'Step 1: Choose Material',
+          step2W: 'Step 2: Enter Weight',
+          step2M: 'Step 2: Enter Money (₹)',
+          addGst: 'Add 3% GST',
+          making: 'Making Charge:',
+          totalPrice: 'Total Price',
+          weightYouGet: 'Weight You Can Buy',
+          baseValue: 'Material Value',
+          makingValue: 'Making Charge',
+          gstValue: 'GST (3%)',
+          totalPayable: 'Total to Pay',
+          quickGuide: 'Quick Rate Guide',
+          footer: 'Reference rates: 22 Dec 2026 (Kolkata / India). Please confirm with your local jeweller before buying.',
+          modalTitle: 'Update Daily Rates',
+          modalSub: 'Change price per 1 gram (₹). Saved on this phone.',
+          modalDate: 'Date:',
+          reset: 'Reset',
+          cancel: 'Cancel',
+          save: 'Save',
+          savedToast: 'Rates saved!',
+          resetToast: 'Reset to 22 Dec 2026 rates',
+          units: {
+            mg: '1 mg',
+            g: '1 g',
+            '10g': '10 g',
+            carat: '1 carat',
+            ratti: '1 ratti',
+            tola: '1 tola',
+            oz: '1 oz',
+            kg: '1 kg'
+          },
+          unitNames: {
+            mg: 'Milligram (mg)',
+            g: 'Gram (g)',
+            '10g': '10 Grams (10g)',
+            carat: 'Carat (0.2 g)',
+            ratti: 'Ratti (0.182 g)',
+            tola: 'Tola (11.66 g)',
+            oz: 'Troy Ounce (31.1 g)',
+            kg: 'Kilogram (kg)'
+          },
+          unitShort: {
+            mg: 'mg', g: 'g', '10g': '10g', carat: 'carat', ratti: 'ratti', tola: 'tola', oz: 'oz', kg: 'kg'
+          }
+        },
+        bn: {
+          brandSub: 'আজকের দাম',
+          updateRates: 'দাম বদলান',
+          datePrefix: 'তারিখ:',
+          homeTitle: 'আপনি কী দেখতে চান?',
+          homeSub: 'নিচের 1 অথবা 2 বোতামে টিপুন।',
+          opt1Title: 'আজকের দাম দেখুন',
+          opt1Desc: 'সোনা, রূপা, হীরা, মানিক, লোহা ও অন্যান্য দাম জানুন।',
+          opt1Cta: 'দাম দেখুন',
+          opt2Title: 'দাম হিসাব করুন',
+          opt2Desc: 'যেকোনো জিনিস বেছে নিয়ে মিলিগ্রাম, গ্রাম বা কেজি-র দাম জানুন।',
+          opt2Cta: 'হিসাব শুরু করুন',
+          quickLook: 'আজকের প্রধান দাম',
+          back: 'ফিরে যান',
+          btnGoCalc: '2. হিসাব করুন',
+          btnGoRates: '1. আজকের দাম',
+          ratesPageTitle: '1. আজকের দাম',
+          updated: 'তারিখ:',
+          showPriceFor: 'কত ওজনের দাম:',
+          catAll: 'সব',
+          catPrecious: 'সোনা ও রূপা',
+          catGem: 'রত্ন / পাথর',
+          catIndustrial: 'লোহা ও তামা',
+          per: 'প্রতি',
+          calcBtn: 'হিসাব →',
+          chartToggle: 'গত ১০ দিনের দামের গ্রাফ দেখুন',
+          convPageTitle: '2. দাম হিসাব করুন',
+          usingRates: 'ব্যবহৃত দামের তারিখ:',
+          modeW2M: 'ওজন → টাকা',
+          modeM2W: 'টাকা → ওজন',
+          step1: 'ধাপ ১: জিনিস বেছে নিন',
+          step2W: 'ধাপ ২: ওজন লিখুন',
+          step2M: 'ধাপ ২: কত টাকা (₹) লিখুন',
+          addGst: '৩% GST যোগ করুন',
+          making: 'গড়াই মজুরি:',
+          totalPrice: 'মোট দাম',
+          weightYouGet: 'আপনি কত ওজন পাবেন',
+          baseValue: 'আসল দাম',
+          makingValue: 'মজুরি',
+          gstValue: 'GST (৩%)',
+          totalPayable: 'মোট দিতে হবে',
+          quickGuide: 'সহজ দামের তালিকা',
+          footer: '২২ ডিসেম্বর ২০২৬-এর কলকাতা / ভারতের আনুমানিক দাম। কেনার আগে দোকানে যাচাই করে নিন।',
+          modalTitle: 'প্রতিদিনের দাম আপডেট করুন',
+          modalSub: 'প্রতি ১ গ্রামের দাম (₹) লিখুন। এই ফোনে সেভ থাকবে।',
+          modalDate: 'তারিখ:',
+          reset: 'রিসেট',
+          cancel: 'বাতিল',
+          save: 'সেভ করুন',
+          savedToast: 'নতুন দাম সেভ হয়েছে!',
+          resetToast: '২২ ডিসেম্বর ২০২৬-এর দামে ফিরে গেছে',
+          units: {
+            mg: '১ মিগ্রা',
+            g: '১ গ্রাম',
+            '10g': '১০ গ্রাম',
+            carat: '১ ক্যারেট',
+            ratti: '১ রতি',
+            tola: '১ তোলা',
+            oz: '১ আউন্স',
+            kg: '১ কেজি'
+          },
+          unitNames: {
+            mg: 'মিলিগ্রাম (mg)',
+            g: 'গ্রাম (g)',
+            '10g': '১০ গ্রাম',
+            carat: 'ক্যারেট (0.2 g)',
+            ratti: 'রতি (0.182 g)',
+            tola: 'তোলা (11.66 g)',
+            oz: 'আউন্স (31.1 g)',
+            kg: 'কেজি (kg)'
+          },
+          unitShort: {
+            mg: 'মিগ্রা', g: 'গ্রাম', '10g': '১০ গ্রাম', carat: 'ক্যারেট', ratti: 'রতি', tola: 'তোলা', oz: 'আউন্স', kg: 'কেজি'
+          }
+        },
+        hi: {
+          brandSub: 'आज का भाव',
+          updateRates: 'भाव बदलें',
+          datePrefix: 'तारीख:',
+          homeTitle: 'आप क्या करना चाहते हैं?',
+          homeSub: 'नीचे 1 या 2 बटन दबाएँ।',
+          opt1Title: 'आज का भाव देखें',
+          opt1Desc: 'सोना, चाँदी, हीरा, माणिक, लोहा और बाकी चीजों का भाव देखें।',
+          opt1Cta: 'भाव देखें',
+          opt2Title: 'कीमत निकालें',
+          opt2Desc: 'कोई भी चीज़ चुनें और mg, g या kg को रुपये में बदलें।',
+          opt2Cta: 'हिसाब शुरू करें',
+          quickLook: 'आज के मुख्य भाव',
+          back: 'पीछे जाएँ',
+          btnGoCalc: '2. हिसाब करें',
+          btnGoRates: '1. आज का भाव',
+          ratesPageTitle: '1. आज का भाव',
+          updated: 'तारीख:',
+          showPriceFor: 'कितने वजन का भाव:',
+          catAll: 'सभी',
+          catPrecious: 'सोना और चाँदी',
+          catGem: 'रत्न',
+          catIndustrial: 'लोहा और तांबा',
+          per: 'प्रति',
+          calcBtn: 'हिसाब →',
+          chartToggle: 'पिछले 10 दिन का भाव चार्ट देखें',
+          convPageTitle: '2. कीमत निकालें',
+          usingRates: 'इस्तेमाल किया गया भाव:',
+          modeW2M: 'वजन → रुपये',
+          modeM2W: 'रुपये → वजन',
+          step1: 'कदम 1: चीज़ चुनें',
+          step2W: 'कदम 2: वजन लिखें',
+          step2M: 'कदम 2: रुपये (₹) लिखें',
+          addGst: '3% GST जोड़ें',
+          making: 'मेकिंग चार्ज:',
+          totalPrice: 'कुल कीमत',
+          weightYouGet: 'आपको कितना वजन मिलेगा',
+          baseValue: 'असली कीमत',
+          makingValue: 'मेकिंग चार्ज',
+          gstValue: 'GST (3%)',
+          totalPayable: 'कुल भुगतान',
+          quickGuide: 'आसान भाव तालिका',
+          footer: '22 दिसंबर 2026 का कोलकाता / भारत का अनुमानित भाव। खरीदने से पहले दुकानदार से पक्का कर लें।',
+          modalTitle: 'रोज़ाना का भाव अपडेट करें',
+          modalSub: 'प्रति 1 ग्राम का भाव (₹) लिखें। यह आपके फ़ोन में सेव रहेगा।',
+          modalDate: 'तारीख:',
+          reset: 'रीसेट',
+          cancel: 'रद्द करें',
+          save: 'सेव करें',
+          savedToast: 'नया भाव सेव हो गया!',
+          resetToast: '22 दिसंबर 2026 के भाव पर वापस गया',
+          units: {
+            mg: '1 मिग्रा',
+            g: '1 ग्राम',
+            '10g': '10 ग्राम',
+            carat: '1 कैरेट',
+            ratti: '1 रत्ती',
+            tola: '1 तोला',
+            oz: '1 औंस',
+            kg: '1 किलो'
+          },
+          unitNames: {
+            mg: 'मिलीग्राम (mg)',
+            g: 'ग्राम (g)',
+            '10g': '10 ग्राम',
+            carat: 'कैरेट (0.2 g)',
+            ratti: 'रत्ती (0.182 g)',
+            tola: 'तोला (11.66 g)',
+            oz: 'औंस (31.1 g)',
+            kg: 'किलोग्राम (kg)'
+          },
+          unitShort: {
+            mg: 'मिग्रा', g: 'ग्राम', '10g': '10 ग्राम', carat: 'कैरेट', ratti: 'रत्ती', tola: 'तोला', oz: 'औंस', kg: 'किलो'
+          }
+        }
+      };
+
+      const UNIT_GRAMS = {
+        mg: 0.001,
+        g: 1,
+        '10g': 10,
+        carat: 0.2,
+        ratti: 0.182,
+        tola: 11.6638,
+        oz: 31.1035,
+        kg: 1000
+      };
+
+      const BASELINE_MATERIALS = [
+        {
+          id: 'gold24',
+          names: { en: 'Gold 24K', bn: 'সোনা ২৪ ক্যারেট', hi: 'सोना 24 कैरेट' },
+          details: { en: 'Pure Gold (99.9%)', bn: 'খাঁটি সোনা (৯৯.৯%)', hi: 'शुद्ध सोना (99.9%)' },
+          category: 'Precious Metal',
+          ratePerGram: 12589.00,
+          changePct: -0.91,
+          standardUnit: '10g',
+          badge: 'Au',
+          color: '#d97706',
+          bg: '#fef3c7',
+          history: [129380, 128460, 127910, 127750, 127640, 127370, 127480, 127480, 127040, 125890]
+        },
+        {
+          id: 'gold22',
+          names: { en: 'Gold 22K', bn: 'সোনা ২২ ক্যারেট', hi: 'सोना 22 कैरेट' },
+          details: { en: 'Jewellery Gold (91.6%)', bn: 'গহনার সোনা (৯১.৬%)', hi: 'गहने का सोना (91.6%)' },
+          category: 'Precious Metal',
+          ratePerGram: 11540.00,
+          changePct: -0.90,
+          standardUnit: '10g',
+          badge: '22K',
+          color: '#b45309',
+          bg: '#fde68a',
+          history: [118600, 117760, 117250, 117100, 117000, 116760, 116860, 116860, 116450, 115400]
+        },
+        {
+          id: 'gold18',
+          names: { en: 'Gold 18K', bn: 'সোনা ১৮ ক্যারেট', hi: 'सोना 18 कैरेट' },
+          details: { en: '18K Gold (75%)', bn: '১৮ ক্যারেট (৭৫%)', hi: '18 कैरेट (75%)' },
+          category: 'Precious Metal',
+          ratePerGram: 9442.00,
+          changePct: -0.90,
+          standardUnit: '10g',
+          badge: '18K',
+          color: '#92400e',
+          bg: '#fed7aa',
+          history: [97040, 96350, 95930, 95810, 95730, 95530, 95610, 95610, 95280, 94420]
+        },
+        {
+          id: 'silver',
+          names: { en: 'Silver (999)', bn: 'রূপা (৯৯৯)', hi: 'चाँदी (999)' },
+          details: { en: 'Pure Silver', bn: 'খাঁটি রূপা', hi: 'शुद्ध चाँदी' },
+          category: 'Precious Metal',
+          ratePerGram: 160.00,
+          changePct: -3.03,
+          standardUnit: 'kg',
+          badge: 'Ag',
+          color: '#475569',
+          bg: '#e2e8f0',
+          history: [170, 170, 165, 165, 165, 165, 165, 165, 165, 160]
+        },
+        {
+          id: 'platinum',
+          names: { en: 'Platinum', bn: 'প্ল্যাটিনাম', hi: 'प्लैटिनम' },
+          details: { en: '999.5 Spot', bn: '৯৯৯.৫ বিশুদ্ধ', hi: '999.5 शुद्ध' },
+          category: 'Precious Metal',
+          ratePerGram: 3893.31,
+          changePct: -1.50,
+          standardUnit: '10g',
+          badge: 'Pt',
+          color: '#334155',
+          bg: '#cbd5e1'
+        },
+        {
+          id: 'diamond_nat',
+          names: { en: 'Diamond (Natural)', bn: 'আসল হীরা', hi: 'असली हीरा' },
+          details: { en: 'Avg ₹3L / carat', bn: 'গড় ₹৩ লাখ / ক্যারেট', hi: 'औसत ₹3 लाख / कैरेट' },
+          category: 'Gemstone',
+          ratePerGram: 1500000.00,
+          changePct: 0.00,
+          standardUnit: 'carat',
+          badge: 'D',
+          color: '#0369a1',
+          bg: '#e0f2fe'
+        },
+        {
+          id: 'diamond_lab',
+          names: { en: 'Diamond (Lab)', bn: 'ল্যাব হীরা', hi: 'लैब हीरा' },
+          details: { en: 'Avg ₹70k / carat', bn: 'গড় ₹৭০,০০০ / ক্যারেট', hi: 'औसत ₹70,000 / कैरेट' },
+          category: 'Gemstone',
+          ratePerGram: 350000.00,
+          changePct: 0.00,
+          standardUnit: 'carat',
+          badge: 'LD',
+          color: '#0284c7',
+          bg: '#bae6fd'
+        },
+        {
+          id: 'ruby',
+          names: { en: 'Ruby (Manik)', bn: 'মানিক পাথর', hi: 'माणिक (रूबी)' },
+          details: { en: 'Avg ₹10k / carat', bn: 'গড় ₹১০,০০০ / ক্যারেট', hi: 'औसत ₹10,000 / कैरेट' },
+          category: 'Gemstone',
+          ratePerGram: 50000.00,
+          changePct: 0.00,
+          standardUnit: 'carat',
+          badge: 'Rb',
+          color: '#be123c',
+          bg: '#ffe4e6'
+        },
+        {
+          id: 'copper',
+          names: { en: 'Copper', bn: 'তামা', hi: 'तांबा' },
+          details: { en: 'Spot Metal', bn: 'বাজার দর', hi: 'बाज़ार भाव' },
+          category: 'Industrial Metal',
+          ratePerGram: 1.119,
+          changePct: 0.89,
+          standardUnit: 'kg',
+          badge: 'Cu',
+          color: '#c2410c',
+          bg: '#ffedd5'
+        },
+        {
+          id: 'iron',
+          names: { en: 'Iron / Steel', bn: 'লোহা / রড (TMT)', hi: 'लोहा / सरिया (TMT)' },
+          details: { en: '₹62–₹72 / kg band', bn: '₹৬২–₹৭২ / কেজি', hi: '₹62–₹72 / किलो' },
+          category: 'Industrial Metal',
+          ratePerGram: 0.067,
+          changePct: 0.00,
+          standardUnit: 'kg',
+          badge: 'Fe',
+          color: '#374151',
+          bg: '#e5e7eb'
+        }
+      ];
+
+      const HISTORY_DATES = ['13 Dec', '14 Dec', '15 Dec', '16 Dec', '17 Dec', '18 Dec', '19 Dec', '20 Dec', '21 Dec', '22 Dec'];
+
+      let state = {
+        lang: 'en',
+        view: 'home',
+        rateDate: BASELINE_DATE,
+        materials: cloneMaterials(BASELINE_MATERIALS),
+        filterCat: 'All',
+        displayUnit: 'g',
+        chartOpen: false,
+        chartMaterialId: 'gold24',
+        convMode: 'weightToMoney',
+        convMaterialId: 'gold24',
+        convWeight: 10,
+        convUnit: 'g',
+        convBudget: 50000,
+        includeGst: false,
+        makingPct: 0
+      };
+
+      let trendChartInstance = null;
+      let toastTimer = null;
+
+      function t() {
+        return I18N[state.lang] || I18N.en;
+      }
+
+      function cloneMaterials(list) {
+        return list.map(m => Object.assign({}, m, {
+          names: Object.assign({}, m.names),
+          details: Object.assign({}, m.details),
+          history: m.history ? m.history.slice() : undefined
+        }));
+      }
+
+      function loadSavedState() {
+        try {
+          const savedLang = localStorage.getItem(LANG_KEY);
+          if (savedLang && I18N[savedLang]) state.lang = savedLang;
+
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved && saved.rateDate && saved.rates) {
+            state.rateDate = saved.rateDate;
+            state.materials.forEach(m => {
+              const v = Number(saved.rates[m.id]);
+              if (Number.isFinite(v) && v > 0) m.ratePerGram = v;
+            });
+          }
+        } catch (e) {}
+      }
+
+      function saveRates() {
+        try {
+          const rates = {};
+          state.materials.forEach(m => { rates[m.id] = m.ratePerGram; });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ rateDate: state.rateDate, rates }));
+        } catch (e) {}
+      }
+
+      function saveLang() {
+        try { localStorage.setItem(LANG_KEY, state.lang); } catch (e) {}
+      }
+
+      function formatDisplayDate(iso) {
+        if (!iso) return '22 Dec 2026';
+        const p = iso.split('-');
+        if (p.length !== 3) return iso;
+        const mEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const mBn = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+        const mHi = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
+        const idx = parseInt(p[1], 10) - 1;
+        const day = parseInt(p[2], 10);
+        if (idx < 0 || idx > 11 || isNaN(day)) return iso;
+        const months = state.lang === 'bn' ? mBn : (state.lang === 'hi' ? mHi : mEn);
+        return day + ' ' + months[idx] + ' ' + p[0];
+      }
+
+      function formatINR(num) {
+        if (!Number.isFinite(num)) return '₹0';
+        const abs = Math.abs(num);
+        let decimals = 2;
+        if (abs > 0 && abs < 0.01) decimals = 4;
+        else if (abs > 0 && abs < 1) decimals = 3;
+        else if (abs >= 1000) decimals = 0;
+        return new Intl.NumberFormat('en-IN', {
+          style: 'currency',
+          currency: 'INR',
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        }).format(num);
+      }
+
+      function formatWeight(val) {
+        if (!Number.isFinite(val) || val === 0) return '0';
+        if (val >= 1000) return val.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        if (val >= 1) return val.toLocaleString('en-IN', { maximumFractionDigits: 3 });
+        if (val >= 0.01) return val.toFixed(4).replace(/\.?0+$/, '');
+        return val.toFixed(6).replace(/\.?0+$/, '');
+      }
+
+      function getMaterial(id) {
+        return state.materials.find(m => m.id === id) || state.materials[0];
+      }
+
+      function matName(m) { return m.names[state.lang] || m.names.en; }
+      function matDetail(m) { return m.details[state.lang] || m.details.en; }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        document.getElementById('toastMsg').textContent = msg;
+        el.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      function applyLanguage() {
+        const L = t();
+        document.documentElement.lang = state.lang;
+
+        // Language buttons highlight
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+          const active = btn.getAttribute('data-lang') === state.lang;
+          btn.className = active
+            ? 'lang-btn px-3 py-1.5 rounded-lg text-sm font-extrabold bg-stone-900 text-white shadow-sm transition'
+            : 'lang-btn px-3 py-1.5 rounded-lg text-sm font-bold text-stone-600 hover:bg-stone-200 transition';
+        });
+
+        document.getElementById('brandSub').textContent = L.brandSub;
+        document.getElementById('btnUpdateLabel').textContent = L.updateRates;
+        document.getElementById('datePrefix').textContent = L.datePrefix;
+        document.getElementById('homeTitle').textContent = L.homeTitle;
+        document.getElementById('homeSub').innerHTML = L.homeSub
+          .replace('1', '<strong>1</strong>')
+          .replace('2', '<strong>2</strong>');
+        document.getElementById('opt1Title').textContent = L.opt1Title;
+        document.getElementById('opt1Desc').textContent = L.opt1Desc;
+        document.getElementById('opt1Cta').textContent = L.opt1Cta;
+        document.getElementById('opt2Title').textContent = L.opt2Title;
+        document.getElementById('opt2Desc').textContent = L.opt2Desc;
+        document.getElementById('opt2Cta').textContent = L.opt2Cta;
+        document.getElementById('quickStripHeading').textContent = L.quickLook;
+
+        document.querySelectorAll('.txt-back').forEach(el => { el.textContent = L.back; });
+        document.getElementById('btnGoCalcText').textContent = L.btnGoCalc;
+        document.getElementById('btnGoRatesText').textContent = L.btnGoRates;
+        document.getElementById('ratesPageTitle').textContent = L.ratesPageTitle;
+        document.getElementById('ratesUpdatedText').textContent = L.updated;
+        document.getElementById('showPricePerLabel').textContent = L.showPriceFor;
+
+        document.querySelectorAll('.unit-pill').forEach(btn => {
+          const u = btn.getAttribute('data-unit');
+          btn.textContent = L.units[u] || u;
+        });
+
+        const catMap = {
+          All: L.catAll,
+          'Precious Metal': L.catPrecious,
+          Gemstone: L.catGem,
+          'Industrial Metal': L.catIndustrial
+        };
+        document.querySelectorAll('.cat-btn').forEach(btn => {
+          btn.textContent = catMap[btn.getAttribute('data-cat')];
+        });
+
+        document.getElementById('chartToggleTitle').textContent = L.chartToggle;
+        document.getElementById('convPageTitle').textContent = L.convPageTitle;
+        document.getElementById('convDatePrefix').textContent = L.usingRates;
+        document.getElementById('modeWeightToMoney').textContent = L.modeW2M;
+        document.getElementById('modeMoneyToWeight').textContent = L.modeM2W;
+        document.getElementById('step1Label').textContent = L.step1;
+        document.getElementById('step2WeightLabel').textContent = L.step2W;
+        document.getElementById('step2MoneyLabel').textContent = L.step2M;
+        document.getElementById('gstLabel').textContent = L.addGst;
+        document.getElementById('makingLabel').textContent = L.making;
+        document.getElementById('unitRefTitle').textContent = L.quickGuide;
+        document.getElementById('footerText').textContent = L.footer;
+
+        document.getElementById('modalTitle').textContent = L.modalTitle;
+        document.getElementById('modalSub').textContent = L.modalSub;
+        document.getElementById('modalDateLbl').textContent = L.modalDate;
+        document.getElementById('btnResetDefaults').textContent = L.reset;
+        document.getElementById('btnCancelModal').textContent = L.cancel;
+        document.getElementById('btnSaveRates').textContent = L.save;
+
+        // Date labels
+        const fDate = formatDisplayDate(state.rateDate);
+        document.getElementById('homeDateBadge').textContent = fDate;
+        document.getElementById('ratesDateLabel').textContent = fDate;
+        document.getElementById('convDateLabel').textContent = fDate;
+
+        // Populate converter unit select
+        const uSel = document.getElementById('convUnit');
+        const prevUnit = state.convUnit;
+        uSel.innerHTML = ['mg', 'g', 'kg', 'carat', 'ratti', 'tola', 'oz'].map(k =>
+          `<option value="${k}">${L.unitNames[k]}</option>`
+        ).join('');
+        uSel.value = prevUnit;
+
+        renderHomeStrip();
+        if (state.view === 'rates') {
+          renderRatesCards();
+          if (state.chartOpen) renderTrendChart();
+        } else if (state.view === 'converter') {
+          renderConverter();
+        }
+      }
+
+      function setView(nextView) {
+        state.view = nextView;
+        document.getElementById('viewHome').classList.toggle('hidden', nextView !== 'home');
+        document.getElementById('viewRates').classList.toggle('hidden', nextView !== 'rates');
+        document.getElementById('viewConverter').classList.toggle('hidden', nextView !== 'converter');
+
+        if (nextView === 'home') renderHomeStrip();
+        else if (nextView === 'rates') {
+          renderRatesCards();
+          if (state.chartOpen) renderTrendChart();
+        } else if (nextView === 'converter') {
+          renderConverter();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function renderHomeStrip() {
+        const L = t();
+        const picks = ['gold24', 'silver', 'diamond_nat', 'iron'];
+        const wrap = document.getElementById('homeQuickStrip');
+        wrap.innerHTML = picks.map(id => {
+          const m = getMaterial(id);
+          const uKey = id === 'diamond_nat' ? 'carat' : (id === 'iron' ? 'kg' : 'g');
+          const price = m.ratePerGram * UNIT_GRAMS[uKey];
+          return `
+            <button type="button" data-quick-id="${m.id}" class="card-surface rounded-2xl p-4 text-left hover:border-amber-400 transition">
+              <div class="text-sm font-bold text-stone-600 mb-1">${matName(m)}</div>
+              <div class="text-lg sm:text-xl font-extrabold text-stone-900">${formatINR(price)}</div>
+              <div class="text-xs font-medium text-stone-500">${L.per} ${L.unitShort[uKey]}</div>
+            </button>
+          `;
+        }).join('');
+
+        wrap.querySelectorAll('[data-quick-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.convMaterialId = btn.getAttribute('data-quick-id');
+            setView('converter');
+          });
+        });
+      }
+
+      function renderRatesCards() {
+        const L = t();
+
+        document.querySelectorAll('.unit-pill').forEach(btn => {
+          const active = btn.getAttribute('data-unit') === state.displayUnit;
+          btn.className = active
+            ? 'unit-pill px-3.5 py-2 rounded-xl text-sm font-extrabold border-2 bg-stone-900 text-white border-stone-900 transition'
+            : 'unit-pill px-3.5 py-2 rounded-xl text-sm font-bold border-2 bg-white text-stone-700 border-stone-200 hover:border-stone-400 transition';
+        });
+
+        document.querySelectorAll('.cat-btn').forEach(btn => {
+          const active = btn.getAttribute('data-cat') === state.filterCat;
+          btn.className = active
+            ? 'cat-btn px-3.5 py-1.5 rounded-xl text-sm font-extrabold bg-amber-500 text-white transition'
+            : 'cat-btn px-3.5 py-1.5 rounded-xl text-sm font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition';
+        });
+
+        const unitGrams = UNIT_GRAMS[state.displayUnit];
+        const unitLabel = L.unitShort[state.displayUnit];
+
+        const filtered = state.materials.filter(m => state.filterCat === 'All' || m.category === state.filterCat);
+        const grid = document.getElementById('ratesCardsGrid');
+
+        grid.innerHTML = filtered.map(m => {
+          const price = m.ratePerGram * unitGrams;
+          const up = m.changePct > 0;
+          const down = m.changePct < 0;
+          const chgHtml = up
+            ? `<span class="text-xs font-bold px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800">▲ +${m.changePct.toFixed(1)}%</span>`
+            : (down
+              ? `<span class="text-xs font-bold px-2 py-0.5 rounded-lg bg-rose-100 text-rose-800">▼ ${m.changePct.toFixed(1)}%</span>`
+              : '');
+
+          return `
+            <div class="card-surface rounded-2xl p-5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center font-extrabold text-sm shrink-0" style="background:${m.bg};color:${m.color};">
+                  ${m.badge}
+                </div>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-lg text-stone-900 truncate">${matName(m)}</div>
+                  <div class="text-sm text-stone-500 truncate">${matDetail(m)}</div>
+                  <div class="mt-2 flex items-baseline gap-2 flex-wrap">
+                    <span class="text-2xl font-extrabold text-stone-900">${formatINR(price)}</span>
+                    <span class="text-sm font-semibold text-stone-500">/ ${unitLabel}</span>
+                    ${chgHtml}
+                  </div>
+                </div>
+              </div>
+              <button type="button" data-convert-id="${m.id}" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-sky-50 border-2 border-sky-200 text-sky-800 font-bold text-sm hover:bg-sky-100 transition">
+                ${L.calcBtn}
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-convert-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.convMaterialId = btn.getAttribute('data-convert-id');
+            setView('converter');
+          });
+        });
+      }
+
+      function renderTrendChart() {
+        document.querySelectorAll('.chart-btn').forEach(btn => {
+          const active = btn.getAttribute('data-chart-id') === state.chartMaterialId;
+          btn.className = active
+            ? 'chart-btn px-3 py-1.5 rounded-xl text-sm font-extrabold bg-amber-500 text-white transition'
+            : 'chart-btn px-3 py-1.5 rounded-xl text-sm font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition';
+        });
+
+        const mat = getMaterial(state.chartMaterialId);
+        if (!mat || !mat.history) return;
+        const canvas = document.getElementById('trendChart');
+        if (!canvas || typeof Chart === 'undefined') return;
+        const ctx = canvas.getContext('2d');
+
+        if (trendChartInstance) {
+          trendChartInstance.destroy();
+          trendChartInstance = null;
+        }
+
+        trendChartInstance = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: HISTORY_DATES,
+            datasets: [{
+              label: matName(mat),
+              data: mat.history,
+              borderColor: mat.color,
+              backgroundColor: mat.bg,
+              borderWidth: 3,
+              fill: true,
+              tension: 0.3,
+              pointRadius: 4,
+              pointBackgroundColor: mat.color
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: ctx => matName(mat) + ': ' + formatINR(ctx.parsed.y)
+                }
+              }
+            },
+            scales: {
+              y: {
+                ticks: {
+                  callback: v => '₹' + Number(v).toLocaleString('en-IN')
+                }
+              }
+            }
+          }
+        });
+      }
+
+      function renderConverter() {
+        const L = t();
+        const sel = document.getElementById('convMaterial');
+        sel.innerHTML = state.materials.map(m =>
+          `<option value="${m.id}">${matName(m)} (${formatINR(m.ratePerGram)} / ${L.unitShort.g})</option>`
+        ).join('');
+        sel.value = state.convMaterialId;
+
+        const isW2M = state.convMode === 'weightToMoney';
+        document.getElementById('modeWeightToMoney').className = isW2M
+          ? 'py-3 px-3 rounded-xl text-sm sm:text-base font-extrabold bg-sky-600 text-white shadow-sm transition'
+          : 'py-3 px-3 rounded-xl text-sm sm:text-base font-bold text-stone-600 hover:bg-stone-200 transition';
+        document.getElementById('modeMoneyToWeight').className = !isW2M
+          ? 'py-3 px-3 rounded-xl text-sm sm:text-base font-extrabold bg-sky-600 text-white shadow-sm transition'
+          : 'py-3 px-3 rounded-xl text-sm sm:text-base font-bold text-stone-600 hover:bg-stone-200 transition';
+
+        document.getElementById('weightInputBlock').classList.toggle('hidden', !isW2M);
+        document.getElementById('moneyInputBlock').classList.toggle('hidden', isW2M);
+
+        document.querySelectorAll('.making-btn').forEach(btn => {
+          const val = parseFloat(btn.getAttribute('data-making'));
+          const active = val === state.makingPct;
+          btn.className = active
+            ? 'making-btn px-3 py-1.5 rounded-xl text-sm font-extrabold border-2 bg-stone-900 text-white border-stone-900 transition'
+            : 'making-btn px-3 py-1.5 rounded-xl text-sm font-bold border-2 bg-white text-stone-700 border-stone-300 hover:bg-stone-100 transition';
+        });
+
+        const mat = getMaterial(state.convMaterialId);
+        const gstRate = state.includeGst ? 0.03 : 0;
+        const makingRate = state.makingPct / 100;
+
+        if (isW2M) {
+          const w = Math.max(0, parseFloat(state.convWeight) || 0);
+          const grams = w * (UNIT_GRAMS[state.convUnit] || 1);
+          const base = grams * mat.ratePerGram;
+          const makingAmt = base * makingRate;
+          const sub = base + makingAmt;
+          const gstAmt = sub * gstRate;
+          const total = sub + gstAmt;
+
+          document.getElementById('resultTopLabel').textContent = L.totalPrice;
+          document.getElementById('resultHeroValue').textContent = formatINR(total);
+          document.getElementById('resultSubtext').textContent =
+            `${formatWeight(w)} ${L.unitShort[state.convUnit]} • ${matName(mat)}`;
+
+          document.getElementById('resultBreakdown').innerHTML = `
+            <div class="flex justify-between"><span>${L.baseValue}</span><strong class="text-stone-900">${formatINR(base)}</strong></div>
+            ${state.makingPct > 0 ? `<div class="flex justify-between"><span>${L.makingValue} (${state.makingPct}%)</span><strong>${formatINR(makingAmt)}</strong></div>` : ''}
+            ${state.includeGst ? `<div class="flex justify-between"><span>${L.gstValue}</span><strong>${formatINR(gstAmt)}</strong></div>` : ''}
+          `;
+        } else {
+          const budget = Math.max(0, parseFloat(state.convBudget) || 0);
+          const mult = (1 + makingRate) * (1 + gstRate);
+          const netBudget = mult > 0 ? budget / mult : 0;
+          const grams = mat.ratePerGram > 0 ? netBudget / mat.ratePerGram : 0;
+
+          document.getElementById('resultTopLabel').textContent = L.weightYouGet;
+          document.getElementById('resultHeroValue').textContent = formatWeight(grams) + ' ' + L.unitShort.g;
+          document.getElementById('resultSubtext').textContent = `${formatINR(budget)} • ${matName(mat)}`;
+
+          document.getElementById('resultBreakdown').innerHTML = `
+            <div class="flex justify-between"><span>${L.unitNames.mg}</span><strong>${formatWeight(grams / 0.001)} ${L.unitShort.mg}</strong></div>
+            <div class="flex justify-between"><span>${L.unitNames.kg}</span><strong>${formatWeight(grams / 1000)} ${L.unitShort.kg}</strong></div>
+            <div class="flex justify-between"><span>${L.unitNames.carat}</span><strong>${formatWeight(grams / 0.2)} ${L.unitShort.carat}</strong></div>
+          `;
+        }
+
+        const refUnits = ['mg', 'g', '10g', 'carat', 'tola', 'kg'];
+        document.getElementById('unitRefGrid').innerHTML = refUnits.map(k => `
+          <div class="rounded-2xl bg-stone-50 border border-stone-200 p-3.5 text-center">
+            <div class="text-xs font-bold text-stone-500">${L.units[k]}</div>
+            <div class="text-base sm:text-lg font-extrabold text-stone-900 mt-0.5">${formatINR(mat.ratePerGram * UNIT_GRAMS[k])}</div>
+          </div>
+        `).join('');
+      }
+
+      function openUpdateModal() {
+        document.getElementById('modalDateInput').value = state.rateDate;
+        const list = document.getElementById('modalMaterialsList');
+        list.innerHTML = state.materials.map(m => `
+          <div class="rounded-2xl bg-stone-50 border border-stone-200 p-3">
+            <label for="rateInput_${m.id}" class="block text-sm font-bold text-stone-800 mb-1">${matName(m)}</label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-500 font-bold">₹</span>
+              <input id="rateInput_${m.id}" type="number" min="0" step="any" value="${m.ratePerGram}" class="w-full pl-8 pr-10 py-2 rounded-xl bg-white border border-stone-300 font-bold text-stone-900">
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 font-semibold">/g</span>
+            </div>
+          </div>
+        `).join('');
+        document.getElementById('updateModal').classList.remove('hidden');
+      }
+
+      function closeUpdateModal() {
+        document.getElementById('updateModal').classList.add('hidden');
+      }
+
+      function saveModalRates() {
+        state.rateDate = document.getElementById('modalDateInput').value || state.rateDate;
+        state.materials.forEach(m => {
+          const inp = document.getElementById('rateInput_' + m.id);
+          if (!inp) return;
+          const v = parseFloat(inp.value);
+          if (Number.isFinite(v) && v > 0) m.ratePerGram = v;
+        });
+        saveRates();
+        closeUpdateModal();
+        applyLanguage();
+        showToast(t().savedToast);
+      }
+
+      function resetDefaults() {
+        state.rateDate = BASELINE_DATE;
+        state.materials = cloneMaterials(BASELINE_MATERIALS);
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        applyLanguage();
+        openUpdateModal();
+        showToast(t().resetToast);
+      }
+
+      function bindEvents() {
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.lang = btn.getAttribute('data-lang');
+            saveLang();
+            applyLanguage();
+          });
+        });
+
+        document.getElementById('btnLogoHome').addEventListener('click', () => setView('home'));
+        document.getElementById('cardOption1').addEventListener('click', () => setView('rates'));
+        document.getElementById('cardOption2').addEventListener('click', () => setView('converter'));
+        document.getElementById('btnRatesBack').addEventListener('click', () => setView('home'));
+        document.getElementById('btnConverterBack').addEventListener('click', () => setView('home'));
+        document.getElementById('btnRatesGoConvert').addEventListener('click', () => setView('converter'));
+        document.getElementById('btnConvGoRates').addEventListener('click', () => setView('rates'));
+
+        document.getElementById('btnOpenUpdate').addEventListener('click', openUpdateModal);
+        document.getElementById('btnCloseModal').addEventListener('click', closeUpdateModal);
+        document.getElementById('btnCancelModal').addEventListener('click', closeUpdateModal);
+        document.getElementById('btnSaveRates').addEventListener('click', saveModalRates);
+        document.getElementById('btnResetDefaults').addEventListener('click', resetDefaults);
+        document.getElementById('updateModal').addEventListener('click', e => {
+          if (e.target.id === 'updateModal') closeUpdateModal();
+        });
+
+        document.querySelectorAll('.unit-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.displayUnit = btn.getAttribute('data-unit');
+            renderRatesCards();
+          });
+        });
+        document.querySelectorAll('.cat-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.filterCat = btn.getAttribute('data-cat');
+            renderRatesCards();
+          });
+        });
+
+        document.getElementById('btnToggleChart').addEventListener('click', () => {
+          state.chartOpen = !state.chartOpen;
+          document.getElementById('chartPanel').classList.toggle('hidden', !state.chartOpen);
+          document.getElementById('chartChevron').style.transform = state.chartOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+          if (state.chartOpen) renderTrendChart();
+        });
+        document.querySelectorAll('.chart-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.chartMaterialId = btn.getAttribute('data-chart-id');
+            renderTrendChart();
+          });
+        });
+
+        document.getElementById('modeWeightToMoney').addEventListener('click', () => {
+          state.convMode = 'weightToMoney';
+          renderConverter();
+        });
+        document.getElementById('modeMoneyToWeight').addEventListener('click', () => {
+          state.convMode = 'moneyToWeight';
+          renderConverter();
+        });
+        document.getElementById('convMaterial').addEventListener('change', e => {
+          state.convMaterialId = e.target.value;
+          renderConverter();
+        });
+        document.getElementById('convWeight').addEventListener('input', e => {
+          state.convWeight = e.target.value;
+          renderConverter();
+        });
+        document.getElementById('convUnit').addEventListener('change', e => {
+          state.convUnit = e.target.value;
+          renderConverter();
+        });
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const val = btn.getAttribute('data-preset');
+            state.convWeight = parseFloat(val);
+            document.getElementById('convWeight').value = val;
+            renderConverter();
+          });
+        });
+        document.getElementById('convBudget').addEventListener('input', e => {
+          state.convBudget = e.target.value;
+          renderConverter();
+        });
+        document.querySelectorAll('.budget-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const val = btn.getAttribute('data-budget');
+            state.convBudget = parseFloat(val);
+            document.getElementById('convBudget').value = val;
+            renderConverter();
+          });
+        });
+        document.getElementById('toggleGst').addEventListener('change', e => {
+          state.includeGst = e.target.checked;
+          renderConverter();
+        });
+        document.querySelectorAll('.making-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.makingPct = parseFloat(btn.getAttribute('data-making')) || 0;
+            renderConverter();
+          });
+        });
+
+        document.addEventListener('keydown', e => {
+          const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+          const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+          const modalOpen = !document.getElementById('updateModal').classList.contains('hidden');
+          if (e.key === 'Escape') {
+            if (modalOpen) closeUpdateModal();
+            else if (state.view !== 'home') setView('home');
+            return;
+          }
+          if (typing || modalOpen) return;
+          if (e.key === '1') setView('rates');
+          else if (e.key === '2') setView('converter');
+        });
+      }
+
+      function init() {
+        loadSavedState();
+        bindEvents();
+        applyLanguage();
+        setView('home');
+        if (typeof lucide !== 'undefined' && lucide.createIcons) {
+          lucide.createIcons();
+        }
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
+```
